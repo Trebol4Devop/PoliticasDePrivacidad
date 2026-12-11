@@ -2,17 +2,57 @@
 let allPolicies = [];
 let currentFilter = 'all';
 let searchQuery = '';
+let policyBasePath = './policy';
 
-// Transiciones suaves de página
+async function detectPolicyBasePath() {
+    if (window.location.protocol === 'file:' || window.location.pathname.endsWith('.html')) {
+        policyBasePath = './policy.html';
+        return;
+    }
+
+    try {
+        const res = await fetch('./policy', { method: 'HEAD' });
+        const contentType = (res.headers.get('content-type') || '').toLowerCase();
+        policyBasePath = res.ok && contentType.includes('text/html') ? './policy' : './policy.html';
+    } catch {
+        policyBasePath = './policy.html';
+    }
+}
+
+function escapeHtml(value) {
+    return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+function normalizeText(value) {
+    return String(value ?? '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase();
+}
+
+// Transiciones suaves de página (incluye restauración desde bfcache)
 function enablePageTransition() {
-    requestAnimationFrame(() => {
+    const showBody = () => {
+        document.body.classList.remove('is-transitioning');
         document.body.classList.add('is-visible');
-    });
+    };
+
+    requestAnimationFrame(showBody);
+    window.addEventListener('pageshow', showBody);
 }
 
 function setupPolicyNavigationTransition() {
     document.addEventListener('click', (event) => {
-        const link = event.target.closest('a.btn-primary');
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
+            return;
+        }
+
+        const link = event.target.closest('a.policy-link');
         if (!link || link.getAttribute('target') === '_blank') return;
 
         const targetUrl = link.getAttribute('href');
@@ -27,60 +67,127 @@ function setupPolicyNavigationTransition() {
     });
 }
 
-// Formateadores para insignias de plataforma e idioma
+// Recursos y metadatos de plataforma e idioma
+function getAppVisuals(policyId) {
+    const id = String(policyId || '').toLowerCase();
+    if (id.includes('pemtree')) {
+        return {
+            logo: './assets/Logo%20Tr%C3%A9bol%20Asociados_sinFondo.png',
+            alt: 'PEMTREE',
+            logoClass: 'card-logo--trebol'
+        };
+    }
+    if (id.includes('googleplay') || id.includes('microsoftstore') || id.includes('samnu') || id.includes('sanmu')) {
+        return {
+            logo: './assets/Logo%20SANMU%20-%2071x71.png',
+            alt: 'SAMNU',
+            logoClass: 'card-logo--samnu'
+        };
+    }
+    return {
+        logo: './assets/Logo%20Tr%C3%A9bol%20Asociados_sinFondo.png',
+        alt: 'Trébol Asociados',
+        logoClass: 'card-logo--trebol'
+    };
+}
+
 function formatPlatform(policyId, policyName) {
-    if (policyId.includes('pemtree') || policyName.toLowerCase().includes('pemtree') || policyId.includes('web')) {
-        return '<span class="platform-badge">Web App</span>';
+    const id = String(policyId || '').toLowerCase();
+    const name = String(policyName || '').toLowerCase();
+
+    if (id.includes('pemtree') || name.includes('pemtree') || id.includes('web')) {
+        return '<span class="meta-platform">Web App</span>';
     }
-    if (policyId.includes('googleplay') || policyName.toLowerCase().includes('google play')) {
-        return '<span class="platform-badge">Google Play</span>';
+    if (id.includes('googleplay') || name.includes('google play')) {
+        return '<span class="meta-platform">Google Play</span>';
     }
-    if (policyId.includes('microsoftstore') || policyName.toLowerCase().includes('microsoft store')) {
-        return '<span class="platform-badge">Microsoft Store</span>';
+    if (id.includes('microsoftstore') || name.includes('microsoft store')) {
+        return '<span class="meta-platform">Microsoft Store</span>';
     }
-    return '<span class="platform-badge">Plataforma Universal</span>';
+    return '<span class="meta-platform">Universal</span>';
 }
 
 function formatLanguage(policyId, policyName) {
-    if (policyId.includes('_es_') || policyName.toLowerCase().includes('español')) {
-        return '<span class="lang-badge">Español</span>';
+    const id = String(policyId || '').toLowerCase();
+    const name = String(policyName || '').toLowerCase();
+
+    if (id.includes('_es_') || name.includes('español')) {
+        return '<span class="meta-lang">Español</span>';
     }
-    if (policyId.includes('_en_') || policyName.toLowerCase().includes('english')) {
-        return '<span class="lang-badge">English</span>';
+    if (id.includes('_en_') || name.includes('english')) {
+        return '<span class="meta-lang">English</span>';
     }
-    return '<span class="lang-badge">General</span>';
+    return '<span class="meta-lang">General</span>';
+}
+
+function formatPolicyTitle(policy) {
+    const raw = String(policy?.name ?? '').trim();
+    const cleaned = raw
+        .replace(/^(Política de Privacidad|Privacy Policy)\s*[-—–]\s*/i, '')
+        .replace(/\s*[-—–]\s*(Español|English)\s*$/i, '')
+        .replace(/\s*\((Web App|Google Play|Microsoft Store)\)\s*/i, '')
+        .trim();
+    return cleaned || raw;
+}
+
+function getSearchKeywords(policy) {
+    const id = (policy.id || '').toLowerCase();
+    const keywords = [policy.name || '', policy.id || ''];
+
+    if (id.includes('pemtree') || id.includes('web')) {
+        keywords.push('web app', 'webapp', 'netlify', 'pemtree');
+    }
+    if (id.includes('googleplay')) {
+        keywords.push('google play', 'googleplay', 'android', 'samnu', 'sanmu');
+    }
+    if (id.includes('microsoftstore')) {
+        keywords.push('microsoft store', 'microsoftstore', 'windows', 'samnu', 'sanmu');
+    }
+    if (id.includes('_es_')) {
+        keywords.push('español', 'spanish', 'es');
+    }
+    if (id.includes('_en_')) {
+        keywords.push('english', 'ingles', 'en');
+    }
+
+    return normalizeText(keywords.join(' '));
 }
 
 // Cargar políticas desde policies.json
 async function loadPolicies() {
     const container = document.getElementById('policies-container');
     try {
-        const response = await fetch('policies.json');
+        const [, response] = await Promise.all([
+            detectPolicyBasePath(),
+            fetch('./policies.json')
+        ]);
         if (!response.ok) throw new Error('No se pudo acceder al archivo de políticas');
-        
+
         const data = await response.json();
-        allPolicies = data.policies || [];
+        allPolicies = Array.isArray(data.policies) ? data.policies : [];
 
         // Actualizar fecha de última actualización
         if (data.generatedAt) {
             const dateObj = new Date(data.generatedAt);
-            const dateFormatted = dateObj.toLocaleDateString('es-ES', {
-                day: '2-digit',
-                month: 'long',
-                year: 'numeric'
-            });
-            const updateEl = document.getElementById('last-update');
-            if (updateEl) updateEl.textContent = dateFormatted;
+            if (!Number.isNaN(dateObj.getTime())) {
+                const dateFormatted = dateObj.toLocaleDateString('es-ES', {
+                    day: '2-digit',
+                    month: 'long',
+                    year: 'numeric'
+                });
+                const updateEl = document.getElementById('last-update');
+                if (updateEl) updateEl.textContent = dateFormatted;
+            }
         }
 
         renderPolicies();
     } catch (error) {
         if (container) {
             container.innerHTML = `
-                <div class="state-box" style="border-color: #FDE7E9; background: #FFF5F5;">
+                <div class="state-box">
                     <div style="margin-bottom: 12px;"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#A80000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg></div>
                     <h3 style="color: #A80000; margin-bottom: 8px;">No se pudieron cargar las políticas</h3>
-                    <p style="color: var(--text-secondary);">${error.message}</p>
+                    <p style="color: var(--text-secondary);">${escapeHtml(error.message)}</p>
                 </div>
             `;
         }
@@ -93,25 +200,28 @@ function renderPolicies() {
     const countEl = document.getElementById('policy-count');
     if (!container) return;
 
+    const normalizedQuery = normalizeText(searchQuery.trim());
+
     // Filtrar por categoría y búsqueda
     const filtered = allPolicies.filter(policy => {
+        const id = (policy.id || '').toLowerCase();
         let matchesFilter = true;
+
         if (currentFilter === 'webapp' || currentFilter === 'web' || currentFilter === 'pemtree') {
-            matchesFilter = policy.id.includes('pemtree') || policy.id.includes('web');
+            matchesFilter = id.includes('pemtree') || id.includes('web');
         } else if (currentFilter === 'googleplay') {
-            matchesFilter = policy.id.includes('googleplay');
+            matchesFilter = id.includes('googleplay');
         } else if (currentFilter === 'microsoftstore') {
-            matchesFilter = policy.id.includes('microsoftstore');
+            matchesFilter = id.includes('microsoftstore');
         } else if (currentFilter === 'es') {
-            matchesFilter = policy.id.includes('_es_');
+            matchesFilter = id.includes('_es_');
         } else if (currentFilter === 'en') {
-            matchesFilter = policy.id.includes('_en_');
+            matchesFilter = id.includes('_en_');
         }
 
         let matchesSearch = true;
-        if (searchQuery.trim() !== '') {
-            const q = searchQuery.toLowerCase();
-            matchesSearch = policy.name.toLowerCase().includes(q) || policy.id.toLowerCase().includes(q);
+        if (normalizedQuery !== '') {
+            matchesSearch = getSearchKeywords(policy).includes(normalizedQuery);
         }
 
         return matchesFilter && matchesSearch;
@@ -122,42 +232,48 @@ function renderPolicies() {
     if (filtered.length === 0) {
         container.innerHTML = `
             <div class="state-box">
-                <div style="margin-bottom: 12px;"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></div>
-                <h3 style="color: var(--text-primary); margin-bottom: 8px;">No se encontraron resultados</h3>
-                <p>No hay documentos que coincidan con la búsqueda o filtro actual.</p>
-                <button onclick="resetFilters()" class="btn-primary" style="margin-top: 16px; background: var(--bg-tertiary); color: var(--text-primary);">
-                    Restablecer filtros
+                <h3 style="color: var(--text-primary); margin-bottom: 12px;">Sin resultados</h3>
+                <button type="button" id="reset-filters-btn" class="btn-secondary">
+                    Restablecer
                 </button>
             </div>
         `;
+        const resetBtn = document.getElementById('reset-filters-btn');
+        if (resetBtn) {
+            resetBtn.addEventListener('click', resetFilters);
+        }
         return;
     }
 
     container.innerHTML = '';
 
     filtered.forEach((policy, index) => {
-        const platformHtml = formatPlatform(policy.id, policy.name);
-        const langHtml = formatLanguage(policy.id, policy.name);
+        const id = policy.id || '';
+        const name = policy.name || '';
+        const visuals = getAppVisuals(id);
+        const platformHtml = formatPlatform(id, name);
+        const langHtml = formatLanguage(id, name);
 
-        const card = document.createElement('div');
+        const card = document.createElement('article');
         card.className = 'policy-card';
-        card.style.animationDelay = `${index * 0.07}s`;
+        card.style.animationDelay = `${index * 0.05}s`;
         card.innerHTML = `
             <div>
-                <div class="card-top">
+                <div class="card-header-row">
+                    <img src="${visuals.logo}" alt="${escapeHtml(visuals.alt)}" class="card-logo ${visuals.logoClass}">
+                    <h3 class="card-title">${escapeHtml(formatPolicyTitle(policy))}</h3>
+                </div>
+                <div class="card-meta">
                     ${platformHtml}
+                    <span class="meta-sep" aria-hidden="true">&middot;</span>
                     ${langHtml}
                 </div>
-                
-                <h3 class="card-title">${policy.name}</h3>
-                <p class="card-desc">
-                    Consulta el documento oficial sobre recopilación de datos, uso de información y protección de la privacidad del usuario.
-                </p>
             </div>
 
             <div class="card-actions">
-                <a href="policy.html?id=${policy.id}" class="btn-primary">
-                    Leer política
+                <a href="${policyBasePath}?id=${encodeURIComponent(id)}" class="policy-link card-action-link">
+                    <span>Leer política</span>
+                    <span class="action-arrow" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="12" x2="20" y2="12"></line><polyline points="13 5 20 12 13 19"></polyline></svg></span>
                 </a>
             </div>
         `;
@@ -166,20 +282,45 @@ function renderPolicies() {
 }
 
 // Controladores para filtros y búsqueda
+function updateClearSearchVisibility() {
+    const searchInput = document.getElementById('search-input');
+    const clearBtn = document.getElementById('clear-search-btn');
+    if (clearBtn && searchInput) {
+        clearBtn.hidden = searchInput.value.trim().length === 0;
+    }
+}
+
 function setupToolbarListeners() {
     const searchInput = document.getElementById('search-input');
+    const clearBtn = document.getElementById('clear-search-btn');
+
     if (searchInput) {
         searchInput.addEventListener('input', (e) => {
             searchQuery = e.target.value;
+            updateClearSearchVisibility();
             renderPolicies();
+        });
+    }
+
+    if (clearBtn && searchInput) {
+        clearBtn.addEventListener('click', () => {
+            searchQuery = '';
+            searchInput.value = '';
+            updateClearSearchVisibility();
+            renderPolicies();
+            searchInput.focus();
         });
     }
 
     const filterBtns = document.querySelectorAll('.filter-btn');
     filterBtns.forEach(btn => {
         btn.addEventListener('click', () => {
-            filterBtns.forEach(b => b.classList.remove('active'));
+            filterBtns.forEach(b => {
+                b.classList.remove('active');
+                b.setAttribute('aria-pressed', 'false');
+            });
             btn.classList.add('active');
+            btn.setAttribute('aria-pressed', 'true');
             currentFilter = btn.getAttribute('data-filter') || 'all';
             renderPolicies();
         });
@@ -191,9 +332,12 @@ function resetFilters() {
     currentFilter = 'all';
     const searchInput = document.getElementById('search-input');
     if (searchInput) searchInput.value = '';
-    
+    updateClearSearchVisibility();
+
     document.querySelectorAll('.filter-btn').forEach(b => {
-        b.classList.toggle('active', b.getAttribute('data-filter') === 'all');
+        const isAll = b.getAttribute('data-filter') === 'all';
+        b.classList.toggle('active', isAll);
+        b.setAttribute('aria-pressed', String(isAll));
     });
     renderPolicies();
 }
@@ -211,53 +355,6 @@ function setupScrollElevation() {
     }, { passive: true });
 }
 
-// Modal de Contacto interactivo
-function setupContactModal() {
-    const contactLinks = document.querySelectorAll('a[href="#contact"], #contact-link');
-    const modal = document.getElementById('contact-modal');
-    const closeBtn = document.getElementById('close-contact-btn');
-    const copyBtn = document.getElementById('copy-email-btn');
-
-    if (!modal) return;
-
-    contactLinks.forEach(link => {
-        link.addEventListener('click', (e) => {
-            e.preventDefault();
-            modal.classList.add('active');
-        });
-    });
-
-    if (closeBtn) {
-        closeBtn.addEventListener('click', () => {
-            modal.classList.remove('active');
-        });
-    }
-
-    modal.addEventListener('click', (e) => {
-        if (e.target === modal) {
-            modal.classList.remove('active');
-        }
-    });
-
-    if (copyBtn) {
-        copyBtn.addEventListener('click', () => {
-            navigator.clipboard.writeText('trebol4devop@proton.me').then(() => {
-                const orig = copyBtn.innerHTML;
-                copyBtn.innerHTML = 'Copiado';
-                copyBtn.style.borderColor = 'var(--accent-blue)';
-                copyBtn.style.color = 'var(--accent-blue)';
-                setTimeout(() => {
-                    copyBtn.innerHTML = orig;
-                    copyBtn.style.borderColor = '';
-                    copyBtn.style.color = '';
-                }, 2000);
-            }).catch(() => {
-                alert('Correo: trebol4devop@proton.me');
-            });
-        });
-    }
-}
-
 // Inicialización
 document.addEventListener('DOMContentLoaded', () => {
     setupToolbarListeners();
@@ -265,5 +362,4 @@ document.addEventListener('DOMContentLoaded', () => {
     setupPolicyNavigationTransition();
     enablePageTransition();
     setupScrollElevation();
-    setupContactModal();
 });

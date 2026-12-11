@@ -2,14 +2,31 @@
 
 /**
  * Script para generar par de claves RSA
- * Uso: npm run generate-keys
+ * Uso: npm run generate-keys [-- --force]
  */
 
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 
+const args = process.argv.slice(2);
+const force = args.includes('--force');
+
 const keysDir = path.join(__dirname, '../keys');
+const publicKeyPath = path.join(keysDir, 'public-key.pem');
+const privateKeyPath = path.join(keysDir, 'private-key.pem');
+
+const existingKeys = [publicKeyPath, privateKeyPath].filter(p => fs.existsSync(p));
+if (existingKeys.length > 0 && !force) {
+  console.error('Error: Ya existen claves en la carpeta keys/:');
+  for (const keyPath of existingKeys) {
+    console.error(`  - ${keyPath}`);
+  }
+  console.error('\nSobrescribir las claves invalidará TODAS las firmas digitales existentes.');
+  console.error('Si deseas rotar el par de claves intencionalmente, ejecuta:');
+  console.error('  npm run generate-keys -- --force');
+  process.exit(1);
+}
 
 if (!fs.existsSync(keysDir)) {
   fs.mkdirSync(keysDir, { recursive: true });
@@ -29,9 +46,6 @@ const { publicKey, privateKey } = crypto.generateKeyPairSync('rsa', {
     format: 'pem'
   }
 });
-
-const publicKeyPath = path.join(keysDir, 'public-key.pem');
-const privateKeyPath = path.join(keysDir, 'private-key.pem');
 
 // Guardar claves
 fs.writeFileSync(publicKeyPath, publicKey);
