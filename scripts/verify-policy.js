@@ -2,32 +2,33 @@
 
 /**
  * Script para verificar integridad de archivos firmados
- * Uso: npm run verify-policy -- --file src/public/politicas/privacidad.md
+ * Uso: npm run verify-policy -- --file src/public/politicas/privacy_es_googleplay.md
  */
 
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
+const { parseFileArg, resolvePolicyFile } = require('./cli-utils');
 
-const args = process.argv.slice(2);
-const fileArg = args.find(arg => arg.startsWith('--file=') || args[args.indexOf(arg) - 1] === '--file');
-const filePath = fileArg?.split('=')[1] || args[args.length - 1];
+const USAGE = 'Uso: npm run verify-policy -- --file src/public/politicas/privacy_es_googleplay.md';
 
-if (!filePath) {
-  console.error('Error: Especifica el archivo a verificar');
-  console.error('Uso: npm run verify-policy -- --file src/public/politicas/privacidad.md');
+const parsed = parseFileArg(process.argv.slice(2));
+if (parsed.error) {
+  console.error(`Error: ${parsed.error}`);
+  console.error(USAGE);
   process.exit(1);
 }
 
-const fullPath = path.resolve(filePath);
+const resolved = resolvePolicyFile(parsed.filePath);
+if (resolved.error) {
+  console.error(`Error: ${resolved.error}`);
+  process.exit(1);
+}
+
+const fullPath = resolved.fullPath;
 const signaturePath = fullPath + '.sig.json';
 
-if (!fs.existsSync(fullPath)) {
-  console.error(`Error: El archivo no existe: ${fullPath}`);
-  process.exit(1);
-}
-
-if (!fs.existsSync(signaturePath)) {
+if (!fs.existsSync(signaturePath) || !fs.statSync(signaturePath).isFile()) {
   console.error(`Error: No se encontro la firma: ${signaturePath}`);
   process.exit(1);
 }
@@ -40,12 +41,22 @@ if (!fs.existsSync(publicKeyPath)) {
 }
 
 try {
-  console.log(`\nVerificando archivo: ${filePath}`);
+  console.log(`\nVerificando archivo: ${parsed.filePath}`);
 
   // Leer archivo y firma
   const content = fs.readFileSync(fullPath, 'utf8');
   const metadata = JSON.parse(fs.readFileSync(signaturePath, 'utf8'));
   const publicKey = fs.readFileSync(publicKeyPath, 'utf8');
+
+  if (typeof metadata.hash !== 'string' || !metadata.hash.trim()) {
+    throw new Error('El archivo de firma no contiene un hash válido.');
+  }
+  if (typeof metadata.signature !== 'string' || !metadata.signature.trim()) {
+    throw new Error('El archivo de firma no contiene una firma digital válida.');
+  }
+
+  const expectedFile = path.basename(fullPath);
+  const fileValid = metadata.file === expectedFile;
 
   // Verificar hash
   const currentHash = crypto.createHash('sha256').update(content).digest('hex');
@@ -62,18 +73,18 @@ try {
   console.log(`   Algoritmo: ${metadata.algorithm}`);
 
   console.log('\nValidaciones:');
+  console.log(`   ${fileValid ? '+' : '-'} Nombre de archivo: ${fileValid ? 'VALIDO' : `INVALIDO (esperado ${expectedFile})`}`);
   console.log(`   ${hashValid ? '+' : '-'} Hash SHA-256: ${hashValid ? 'VALIDO' : 'INVALIDO'}`);
   console.log(`   ${signatureValid ? '+' : '-'} Firma Digital: ${signatureValid ? 'VALIDA' : 'INVALIDA'}`);
 
-  if (hashValid && signatureValid) {
-    console.log('\n!Documento autentico e integro!');
+  if (fileValid && hashValid && signatureValid) {
+    console.log('\n¡Documento auténtico e íntegro!');
     console.log('   El documento no ha sido alterado desde su firma.\n');
     process.exit(0);
   } else {
-    console.log('\n!Advertencia! El documento puede haber sido alterado.\n');
+    console.log('\n¡Advertencia! El documento o su archivo de firma puede haber sido alterado.\n');
     process.exit(1);
   }
-
 } catch (error) {
   console.error('Error al verificar:', error.message);
   process.exit(1);

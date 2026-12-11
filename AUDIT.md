@@ -1,3 +1,5 @@
+# Registro de Auditoría
+
 ## 2026-08-14T05:38:02.341Z
 - **Archivo**: privacy_en_microsoftstore.md
 - **Hash**: `8a97a52f8f57551a9604a971073565372a6602fbf6a655f547d46187586d782b`
@@ -87,6 +89,4 @@
 - **Hash**: `1bbedf4157abc8427d3b9f176e2425835009c8920f9cbf074587ef14925431d1`
 - **Accion**: Documento firmado
 - **Algoritmo**: RSA-SHA256
-
-# Registro de Auditoria
 
