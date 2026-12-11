@@ -1,0 +1,9 @@
+{
+  "public": "src/public",
+  "cleanUrls": false,
+  "directoryListing": false,
+  "rewrites": [
+    { "source": "/", "destination": "/index.html" },
+    { "source": "/policy", "destination": "/policy.html" }
+  ]
+}

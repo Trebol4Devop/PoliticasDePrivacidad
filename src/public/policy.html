@@ -3,61 +3,62 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Lectura de Política de Privacidad de aplicaciones SANMU y Trébol Asociados.">
+    <meta name="description" content="Lectura de políticas de privacidad oficiales de aplicaciones SAMNU, PEMTREE y Trébol Asociados.">
     <title>Política de Privacidad | Trébol Asociados</title>
-    <link rel="icon" href="./assets/Logo Trébol Asociados_sinFondo.png" type="image/png">
-    
+    <link rel="icon" href="./assets/Logo%20Tr%C3%A9bol%20Asociados_sinFondo.png" type="image/png">
+
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
     <link rel="stylesheet" href="css/policy.css">
+    <noscript><style>body { opacity: 1 !important; }</style></noscript>
 </head>
 <body>
-    <!-- Sticky Reader Navbar -->
+    <!-- Sticky Acrylic Reader Navbar -->
     <nav class="reader-nav">
         <div class="reader-nav-inner">
             <div class="nav-left">
-                <a href="./index.html" id="back-link" class="back-btn" aria-label="Volver">
-                    ← Volver
+                <a href="./index.html" id="back-link" class="back-btn back-nav-link" aria-label="Volver" title="Volver">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
                 </a>
-                <span id="nav-policy-title" class="reader-title-display">Cargando política...</span>
+                <span id="nav-policy-title" class="reader-title-display">Política de Privacidad</span>
             </div>
-            
+
             <div class="nav-right">
-                <button id="copy-link-btn" class="tool-btn desktop-only" title="Copiar enlace directo">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-                    <span>Copiar enlace</span>
+                <button type="button" id="copy-link-btn" class="tool-btn desktop-only" aria-label="Copiar enlace directo" title="Copiar enlace directo">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
                 </button>
-                <button id="print-btn" class="tool-btn desktop-only" title="Imprimir documento o guardar como PDF">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
-                    <span>Imprimir</span>
+                <button type="button" id="print-btn" class="tool-btn desktop-only" aria-label="Imprimir documento" title="Imprimir documento o guardar como PDF">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
                 </button>
 
                 <!-- Mobile Tools Submenu Button -->
                 <div class="mobile-submenu-container mobile-only">
-                    <button id="mobile-menu-btn" class="tool-btn submenu-trigger" aria-label="Opciones y herramientas">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>
-                        <span>Opciones</span>
+                    <button type="button" id="mobile-menu-btn" class="tool-btn submenu-trigger" aria-label="Opciones" title="Opciones" aria-haspopup="true" aria-expanded="false" aria-controls="mobile-submenu">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>
                     </button>
                     <!-- Submenu Dropdown -->
                     <div id="mobile-submenu" class="submenu-dropdown">
-                        <button id="mobile-copy-btn" class="submenu-item">
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        <button type="button" id="mobile-copy-btn" class="submenu-item">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
                             <span>Copiar enlace</span>
                         </button>
-                        <button id="mobile-print-btn" class="submenu-item">
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
-                            <span>Imprimir / PDF</span>
+                        <button type="button" id="mobile-print-btn" class="submenu-item">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+                            <span>Imprimir</span>
                         </button>
-                        <a href="#contact" class="submenu-item contact-trigger">
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
-                            <span>Contactar Soporte</span>
+                        <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=trebol4devop@proton.me&amp;su=Consulta%20sobre%20Pol%C3%ADticas%20de%20Privacidad" class="submenu-item contact-trigger" target="_blank" rel="noopener noreferrer">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+                            <span>Contacto</span>
                         </a>
                     </div>
                 </div>
             </div>
+        </div>
+        <div class="reading-progress" aria-hidden="true">
+            <div id="reading-progress-bar" class="reading-progress-bar"></div>
         </div>
     </nav>
 
@@ -65,12 +66,14 @@
     <div class="reader-container">
         <!-- Sticky Sidebar - Table of Contents -->
         <aside class="toc-sidebar" id="toc-sidebar">
-            <div class="toc-header" id="toc-header" role="button" aria-expanded="false" tabindex="0">
-                <h3 class="toc-title">Contenido del documento</h3>
-                <span class="toc-toggle-icon" aria-hidden="true">▼</span>
+            <div class="toc-header" id="toc-header" role="button" aria-expanded="false" aria-controls="toc-list" tabindex="0">
+                <h3 class="toc-title">Contenido</h3>
+                <span class="toc-toggle-icon" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </span>
             </div>
             <ul id="toc-list" class="toc-list">
-                <li class="toc-item"><span style="color: var(--text-muted);">Generando índice...</span></li>
+                <li class="toc-item"><span class="toc-loading">Cargando...</span></li>
             </ul>
         </aside>
 
@@ -78,63 +81,39 @@
         <main class="reader-content-card">
             <!-- Document Header -->
             <header class="doc-header">
-                <img src="./assets/Logo Trébol Asociados_sinFondo.png" alt="Logo de Aplicación" class="doc-logo" id="doc-app-logo">
+                <img src="./assets/Logo%20Tr%C3%A9bol%20Asociados_sinFondo.png" alt="Logo de Aplicación" class="doc-logo" id="doc-app-logo">
                 <div class="doc-meta">
                     <h1 id="page-title" class="doc-app-name">Política de Privacidad</h1>
-                    <span id="doc-platform" class="doc-platform-badge">Plataforma Oficial</span>
+                    <span id="doc-platform" class="doc-platform-text"></span>
                 </div>
             </header>
 
             <!-- Rendered Markdown Content -->
             <article id="content" class="markdown-body">
-                <p style="text-align: center; padding: 40px 0; color: var(--text-muted);">
-                    Cargando documento...
+                <p style="text-align: center; padding: 48px 0; color: var(--text-muted);">
+                    Cargando...
                 </p>
             </article>
+
+            <!-- Discreet Verification Note -->
+            <p id="doc-verification-footer" class="doc-verification-note" hidden></p>
         </main>
     </div>
 
     <!-- Minimalist Footer -->
     <footer class="footer">
         <div class="footer-content">
-            <div style="display: flex; align-items: center; gap: 10px;">
-                <img src="./assets/Logo Trébol Asociados_sinFondo.png" alt="Trébol Asociados" class="footer-logo">
-                <span>&copy; 2026 <strong>Trébol Asociados</strong>. Todos los derechos reservados.</span>
+            <div class="footer-left">
+                <img src="./assets/Logo%20Tr%C3%A9bol%20Asociados_sinFondo.png" alt="Trébol Asociados" class="footer-logo">
+                <span>&copy; 2026 <strong>Trébol Asociados</strong></span>
             </div>
-            <div style="display: flex; align-items: center; gap: 20px;">
-                <a href="#contact" id="contact-link" style="color: var(--text-secondary); text-decoration: none; font-size: 0.85rem; transition: color 0.15s ease;">Contacto</a>
-                <a href="./index.html" style="color: var(--accent-blue); text-decoration: none; font-weight: 600;">← Volver</a>
+            <div class="footer-right">
+                <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=trebol4devop@proton.me&amp;su=Consulta%20sobre%20Pol%C3%ADticas%20de%20Privacidad" id="contact-link" class="footer-link" target="_blank" rel="noopener noreferrer">Contacto</a>
             </div>
         </div>
     </footer>
 
-    <!-- Contact Modal -->
-    <div id="contact-modal" class="modal-overlay">
-        <div class="modal-card">
-            <div class="modal-header">
-                <h3 class="modal-title">Contacto de Soporte</h3>
-                <button id="close-contact-btn" class="modal-close" aria-label="Cerrar modal">✕</button>
-            </div>
-            <div class="modal-body">
-                <p class="modal-desc">
-                    Para cualquier duda, consulta o ejercicio de derechos sobre tus datos personales y nuestras políticas de privacidad, puedes escribirnos directamente:
-                </p>
-                <div class="email-box">
-                    <span class="email-text">trebol4devop@proton.me</span>
-                    <button id="copy-email-btn" class="btn-secondary" title="Copiar correo">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-                        Copiar
-                    </button>
-                </div>
-            </div>
-            <div class="modal-footer">
-                <a href="mailto:trebol4devop@proton.me?subject=Consulta%20sobre%20Políticas%20de%20Privacidad" class="btn-primary" target="_blank" rel="noopener noreferrer">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
-                    Abrir app de correo
-                </a>
-            </div>
-        </div>
-    </div>
+    <div id="toast" class="toast" role="status" aria-live="polite" aria-hidden="true"></div>
 
     <script src="js/policy.js"></script>
 </body>

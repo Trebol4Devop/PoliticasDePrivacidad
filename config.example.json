@@ -1,6 +1,8 @@
 {
   "publicKeyFile": "keys/public-key.pem",
-  "policiesFolder": "src/politicas",
-  "signatureExtension": ".sig",
+  "policiesFolder": "src/public/politicas",
+  "policiesManifest": "src/public/policies.json",
+  "auditFile": "AUDIT.md",
+  "signatureExtension": ".sig.json",
   "hashAlgorithm": "sha256"
 }

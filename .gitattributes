@@ -1,0 +1,4 @@
+# Preservar bytes exactos en políticas firmadas para evitar ruptura de firmas RSA-SHA256 entre SO
+src/public/politicas/*.md -text
+src/public/politicas/*.sig.json -text
+keys/*.pem -text
